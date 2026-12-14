@@ -39,4 +39,4 @@ HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
   CMD urep status --json >/dev/null || exit 1
 
 ENTRYPOINT ["urep"]
-CMD ["daemon"]
+CMD ["-d"]

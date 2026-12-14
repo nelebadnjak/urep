@@ -370,7 +370,6 @@ urep [-d|--daemon] [--token T] [--prefix P] [--tag T]... [--path P]... [--root R
 urep init [--token-file PATH] [--print-token]
 urep id [--prefix P]              # generates a node ID without starting the daemon
 urep ping HOST:PORT               # handshake + PING/PONG
-urep daemon [--slave]             # same as -d/--daemon
 urep status [--json]
 urep peers [--watch]
 urep config [--json]              # effective configuration, token redacted
@@ -389,7 +388,7 @@ urep gc
 urep version
 ```
 
-- `urep` without a subcommand = `urep -d` = `urep daemon` (container entrypoint).
+- `urep` without a subcommand = `urep -d` (container entrypoint).
 - `--token` is the only required flag; alternatives `UREP_TOKEN`, `UREP_TOKEN_FILE`, `--token-file`.
 - The node ID is a disposable UUID generated at startup; `--prefix` only adds a readable prefix.
 - There is no `path add/remove`, no `root add/remove`, no `--config` — configuration is env/CLI and changes require a restart.

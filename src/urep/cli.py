@@ -125,7 +125,6 @@ def root(
         token, token_file, prefix, tags, paths, roots, slave, listen,
         pre_hooks, post_hooks, log_level,
     )
-    ctx.obj = values
     if daemon:
         if ctx.invoked_subcommand is not None:
             _fail("--daemon cannot be combined with a subcommand")
@@ -133,19 +132,6 @@ def root(
         return
     if ctx.invoked_subcommand is not None:
         return
-    _run_daemon(values)
-
-
-@app.command()
-def daemon(
-    ctx: typer.Context,
-    foreground: bool = typer.Option(False, "-f", "--foreground", help="Run in foreground."),
-    slave: bool = typer.Option(False, "--slave", help="Receive-only mode."),
-) -> None:
-    _ = foreground
-    values = dict(ctx.obj or {})
-    if slave:
-        values["slave"] = True
     _run_daemon(values)
 
 

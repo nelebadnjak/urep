@@ -29,7 +29,7 @@ urep -d --token 123 --tag nginx --path /app.yaml
 urep --daemon --token 123 --tag nginx --path /app.yaml
 ```
 
-`urep` without a subcommand = `urep -d` = `urep daemon`.
+`urep` without a subcommand = `urep -d` (or `urep --daemon`).
 
 ### Flags
 

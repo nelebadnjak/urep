@@ -29,8 +29,7 @@ docker run -d --name urep-app \
 ```
 
 Without a subcommand (or with `-d` / `--daemon`), `urep` starts the daemon.
-Unlike `urep daemon --token ...`, the global flags work with `-d` regardless of order:
-`urep -d --token 123`.
+Global flags work with `-d` regardless of order: `urep -d --token 123`.
 
 ## Status (M0–M4)
 
@@ -45,7 +44,7 @@ Implemented:
 - pre/post hooks on the receiver (update and delete), `events.jsonl` audit
 - chunked transfer for files larger than 900 KB (up to `UREP_MAX_FILE_SIZE`)
 - forwarding of applied changes through the mesh (excluding the sender) + periodic manifest
-- CLI: `daemon`, `status`, `config`, `doctor`, `id`, `ping`, `peers`, `pause`, `resume`, `log`, `show`, `diff`, `revert`, `conflicts`, `restore`, `events`, `gc`, `version`
+- CLI: `-d/--daemon`, `status`, `config`, `doctor`, `id`, `ping`, `peers`, `pause`, `resume`, `log`, `show`, `diff`, `revert`, `conflicts`, `restore`, `events`, `gc`, `version`
 
 Notes:
 

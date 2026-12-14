@@ -68,7 +68,7 @@ HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
   CMD urep status --json >/dev/null || exit 1
 
 ENTRYPOINT ["urep"]
-CMD ["daemon"]
+CMD ["-d"]
 ```
 
 Note: the image runs as root by default because hooks and `/etc` writes require it. If only `/urep` is used, `--user 10001:10001` works with appropriate volume permissions.

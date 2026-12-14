@@ -163,11 +163,9 @@ def test_daemon_flag_uses_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
 
 
 @pytest.mark.unit
-def test_daemon_subcommand_uses_global_token(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_daemon_long_flag_uses_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     created = _patch_daemon(monkeypatch, tmp_path)
-    result = runner.invoke(app, ["--token", "123", "daemon"])
+    result = runner.invoke(app, ["--daemon", "--token", "123"])
     assert result.exit_code == 0, result.output
     assert created and created[0].ran
     assert created[0].config.token.get_secret_value() == "123"  # type: ignore[attr-defined]
