@@ -100,6 +100,9 @@ def _read_peers(config: Config) -> list[dict[str, Any]]:
 @app.callback(invoke_without_command=True)
 def root(
     ctx: typer.Context,
+    daemon: bool = typer.Option(
+        False, "-d", "--daemon", help="Run the daemon (same as no subcommand)."
+    ),
     token: str | None = typer.Option(None, "--token", help="Cluster token."),
     token_file: Path | None = typer.Option(None, "--token-file", help="Read token from file."),
     prefix: str | None = typer.Option(None, "--prefix", help="Readable node-id prefix."),
@@ -118,23 +121,32 @@ def root(
     ),
     log_level: str | None = typer.Option(None, "--log-level", help="Log level."),
 ) -> None:
+    values = _cli_values(
+        token, token_file, prefix, tags, paths, roots, slave, listen,
+        pre_hooks, post_hooks, log_level,
+    )
+    ctx.obj = values
+    if daemon:
+        if ctx.invoked_subcommand is not None:
+            _fail("--daemon cannot be combined with a subcommand")
+        _run_daemon(values)
+        return
     if ctx.invoked_subcommand is not None:
         return
-    _run_daemon(
-        _cli_values(
-            token, token_file, prefix, tags, paths, roots, slave, listen,
-            pre_hooks, post_hooks, log_level,
-        )
-    )
+    _run_daemon(values)
 
 
 @app.command()
 def daemon(
+    ctx: typer.Context,
     foreground: bool = typer.Option(False, "-f", "--foreground", help="Run in foreground."),
     slave: bool = typer.Option(False, "--slave", help="Receive-only mode."),
 ) -> None:
     _ = foreground
-    _run_daemon({"slave": slave} if slave else None)
+    values = dict(ctx.obj or {})
+    if slave:
+        values["slave"] = True
+    _run_daemon(values)
 
 
 @app.command()

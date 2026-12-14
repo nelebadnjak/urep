@@ -28,7 +28,9 @@ docker run -d --name urep-app \
   urep:latest
 ```
 
-Without a subcommand, `urep` starts the daemon.
+Without a subcommand (or with `-d` / `--daemon`), `urep` starts the daemon.
+Unlike `urep daemon --token ...`, the global flags work with `-d` regardless of order:
+`urep -d --token 123`.
 
 ## Status (M0–M4)
 

@@ -115,3 +115,59 @@ def test_daemon_requires_token() -> None:
     result = runner.invoke(app, [])
     assert result.exit_code == 2
     assert "token is required" in result.output
+
+
+@pytest.mark.unit
+def test_daemon_flag_requires_token() -> None:
+    result = runner.invoke(app, ["-d"])
+    assert result.exit_code == 2
+    assert "token is required" in result.output
+
+
+@pytest.mark.unit
+def test_daemon_flag_conflicts_with_subcommand() -> None:
+    result = runner.invoke(app, ["-d", "version"])
+    assert result.exit_code == 2
+    assert "cannot be combined" in result.output
+
+
+class _StubDaemon:
+    def __init__(self, config: object) -> None:
+        self.config = config
+        self.ran = False
+
+    def run(self) -> None:
+        self.ran = True
+
+
+def _patch_daemon(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[_StubDaemon]:
+    created: list[_StubDaemon] = []
+
+    def factory(config: object) -> _StubDaemon:
+        instance = _StubDaemon(config)
+        created.append(instance)
+        return instance
+
+    monkeypatch.setattr("urep.cli.Daemon", factory)
+    monkeypatch.setenv("UREP_STATE_DIR", str(tmp_path / "state"))
+    return created
+
+
+@pytest.mark.unit
+def test_daemon_flag_uses_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    created = _patch_daemon(monkeypatch, tmp_path)
+    result = runner.invoke(app, ["-d", "--token", "123"])
+    assert result.exit_code == 0, result.output
+    assert created and created[0].ran
+    assert created[0].config.token.get_secret_value() == "123"  # type: ignore[attr-defined]
+
+
+@pytest.mark.unit
+def test_daemon_subcommand_uses_global_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    created = _patch_daemon(monkeypatch, tmp_path)
+    result = runner.invoke(app, ["--token", "123", "daemon"])
+    assert result.exit_code == 0, result.output
+    assert created and created[0].ran
+    assert created[0].config.token.get_secret_value() == "123"  # type: ignore[attr-defined]

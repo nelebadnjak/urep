@@ -24,16 +24,17 @@ urep
 # slave: only receives, does not even need UREP_PATH
 UREP_TOKEN=123 UREP_TAG=nginx UREP_ROLE=slave urep
 
-# foreground for debugging
-urep daemon -f --token 123 --tag nginx --path /app.yaml
+# explicit daemon flag (global flags come before/after it freely)
+urep -d --token 123 --tag nginx --path /app.yaml
+urep --daemon --token 123 --tag nginx --path /app.yaml
 ```
 
-`urep` without a subcommand = `urep daemon`.
+`urep` without a subcommand = `urep -d` = `urep daemon`.
 
 ### Flags
 
 ```bash
-urep [--token T] [--prefix P] [--tag T]... [--path P]... [--root R]...
+urep [-d|--daemon] [--token T] [--prefix P] [--tag T]... [--path P]... [--root R]...
      [--slave] [--listen ADDR] [--pre-hook CMD] [--post-hook CMD]
 ```
 
