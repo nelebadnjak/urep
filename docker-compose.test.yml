@@ -3,6 +3,8 @@ x-urep: &urep
   build:
     context: .
     dockerfile: Dockerfile
+  # image default is 'urep --help'; start the daemon explicitly
+  command: ["-d"]
 
 services:
   node-a:

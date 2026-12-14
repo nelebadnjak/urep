@@ -25,11 +25,12 @@ docker run -d --name urep-app \
   -e UREP_POST_HOOK='nginx -s reload' \
   -v /home/app/app.yaml:/urep/app.yaml \
   -v urep-state:/var/lib/urep \
-  urep:latest
+  urep:latest -d
 ```
 
-Without a subcommand (or with `-d` / `--daemon`), `urep` starts the daemon.
-Global flags work with `-d` regardless of order: `urep -d --token 123`.
+The image default (no args) prints `urep --help` with the version. Pass `-d` /
+`--daemon` to start the daemon; global flags work with `-d` regardless of order:
+`urep -d --token 123`.
 
 ## Status (M0–M4)
 

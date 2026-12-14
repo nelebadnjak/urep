@@ -22,7 +22,10 @@ from .transport import TransportError, ping_peer
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=False,
-    help="uRep — micro replication for configuration files.",
+    help=(
+        "uRep — micro replication for configuration files.\n\n"
+        f"Version: {__version__}"
+    ),
 )
 
 

@@ -39,4 +39,5 @@ HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
   CMD urep status --json >/dev/null || exit 1
 
 ENTRYPOINT ["urep"]
-CMD ["-d"]
+# Default (no args) shows the help + version. Pass -d/--daemon to start the daemon.
+CMD ["--help"]

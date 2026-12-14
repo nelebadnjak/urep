@@ -68,8 +68,11 @@ HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
   CMD urep status --json >/dev/null || exit 1
 
 ENTRYPOINT ["urep"]
-CMD ["-d"]
+# Default (no args) shows help + version; pass -d/--daemon to start the daemon.
+CMD ["--help"]
 ```
+
+Note: the image default (no args) prints `urep --help`, which also shows the version. Start the daemon explicitly with `-d` / `--daemon`, e.g. `docker run ... urep:dev -d --token 123`.
 
 Note: the image runs as root by default because hooks and `/etc` writes require it. If only `/urep` is used, `--user 10001:10001` works with appropriate volume permissions.
 
@@ -162,6 +165,7 @@ services:
   node-a:
     build: {context: ., dockerfile: Dockerfile}
     image: urep:test
+    command: ["-d"]
     environment:
       UREP_TOKEN: test-token
       UREP_TAG: test
@@ -179,6 +183,7 @@ services:
 
   node-b:
     image: urep:test
+    command: ["-d"]
     environment:
       UREP_TOKEN: test-token
       UREP_TAG: test
@@ -196,6 +201,7 @@ services:
 
   node-c:
     image: urep:test
+    command: ["-d"]
     environment:
       UREP_TOKEN: test-token
       UREP_TAG: test

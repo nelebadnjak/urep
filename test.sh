@@ -37,7 +37,7 @@ docker run -d --name urep-a --network host --user "$(id -u):$(id -g)" \
   -e UREP_SEEDS=127.0.0.1:7802 -e UREP_MULTICAST=false \
   -e UREP_STATE_DIR=/var/lib/urep \
   -v /tmp/urep-a:/urep -v /tmp/urep-a-state:/var/lib/urep \
-  "$IMAGE" >/dev/null
+  "$IMAGE" -d >/dev/null
 
 docker run -d --name urep-b --network host --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
@@ -46,7 +46,7 @@ docker run -d --name urep-b --network host --user "$(id -u):$(id -g)" \
   -e UREP_SEEDS=127.0.0.1:7801 -e UREP_MULTICAST=false \
   -e UREP_STATE_DIR=/var/lib/urep \
   -v /tmp/urep-b:/urep -v /tmp/urep-b-state:/var/lib/urep \
-  "$IMAGE" >/dev/null
+  "$IMAGE" -d >/dev/null
 
 # Sačekaj da se peer veza uspostavi.
 for _ in $(seq 1 30); do
