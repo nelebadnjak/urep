@@ -1,0 +1,4 @@
+- [Home](/)
+- [CLI usage](cli.md)
+- [Docker usage](docker.md)
+- [Project specification](spec.md)
