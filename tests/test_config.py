@@ -142,6 +142,24 @@ def test_wildcard_tag_must_be_alone(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         Config.load(cli={"tags": ["*", "web"]})
 
 
+def test_startup_ingest_default_and_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("UREP_TOKEN", "secret")
+    _state_env(monkeypatch, tmp_path)
+    assert Config.load().startup_ingest == "cluster"
+    monkeypatch.setenv("UREP_STARTUP_INGEST", "mtime")
+    assert Config.load().startup_ingest == "mtime"
+
+
+def test_startup_ingest_invalid(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("UREP_TOKEN", "secret")
+    _state_env(monkeypatch, tmp_path)
+    monkeypatch.setenv("UREP_STARTUP_INGEST", "bogus")
+    with pytest.raises(ConfigError):
+        Config.load()
+
+
 def test_duration_and_size_parsing() -> None:
     assert parse_duration_ms("200ms") == 200
     assert parse_duration_ms("2s") == 2000

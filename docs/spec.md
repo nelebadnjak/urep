@@ -112,6 +112,7 @@ Git **never** gets `--work-tree=/`. Real files are written exclusively by our at
 | `UREP_HOOK_TIMEOUT` | `30s` | — |
 | `UREP_DEBOUNCE` | `200ms` | — |
 | `UREP_ANTI_ENTROPY` | `60s` | — |
+| `UREP_STARTUP_INGEST` (`cluster`/`mtime`/`off`) | `cluster` | — |
 | `UREP_MAX_CLOCK_SKEW` | `5m` | — |
 | `UREP_CONFLICT_WINDOW` | `2s` | — |
 | `UREP_MAX_FILE_SIZE` | `16MiB` | — |
@@ -342,6 +343,12 @@ git update-ref refs/urep/conflict/<hexpath>/<hlc> <losing_commit>
 - An applied remote change is forwarded onward **except to the sender**, so it reaches nodes that are not directly connected.
 - Files >900 KB go through `FILE_CHUNK` (256 KB); the upper bound is `UREP_MAX_FILE_SIZE`.
 - New node: the local file is snapshotted, then the cluster wins.
+- **Startup ingest** (`UREP_STARTUP_INGEST`): on a `peer`, configured files that
+  exist on disk but are absent from the derived state are committed at startup,
+  so they enter the manifest and can be pulled by others. `cluster` (default)
+  marks them as pre-join, so the first remote change for that path wins;
+  `mtime` keeps the file's mtime as the HLC wall (offline edits compete by
+  time); `off` disables the ingest.
 - `slave` may send `MANIFEST_REQ` + receive; it never sends files.
 - Hooks also run on catch-up; `urep sync --no-hooks` skips hooks for one sync.
 - Manifest for 10k files ~1 MB → batch of 200.

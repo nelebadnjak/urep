@@ -275,6 +275,7 @@ Configuration changes = restart the process/container with new env or flags.
 | `UREP_HOOK_TIMEOUT` | `30s` | — |
 | `UREP_DEBOUNCE` | `200ms` | — |
 | `UREP_ANTI_ENTROPY` | `60s` | — |
+| `UREP_STARTUP_INGEST` | `cluster` | — |
 | `UREP_MAX_CLOCK_SKEW` | `5m` | — |
 | `UREP_CONFLICT_WINDOW` | `2s` | — |
 | `UREP_MAX_FILE_SIZE` | `16MiB` | — |

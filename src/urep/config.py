@@ -141,6 +141,7 @@ class Config(BaseModel):
     debounce_ms: int
     anti_entropy_s: int
     max_clock_skew_s: int
+    startup_ingest: Literal["cluster", "mtime", "off"]
     conflict_window_ms: int
     max_file_size: int
     dir_mode: int
@@ -229,6 +230,14 @@ class Config(BaseModel):
         prefix_raw = values.get("prefix") or os.environ.get("UREP_PREFIX")
         prefix = sanitize_prefix(prefix_raw) if prefix_raw else None
 
+        startup_ingest = (
+            os.environ.get("UREP_STARTUP_INGEST", "cluster").strip().lower()
+        )
+        if startup_ingest not in {"cluster", "mtime", "off"}:
+            raise ConfigError(
+                f"invalid UREP_STARTUP_INGEST: {startup_ingest!r} (cluster, mtime or off)"
+            )
+
         config = cls(
             token=SecretStr(token),
             tags=tags,
@@ -253,6 +262,7 @@ class Config(BaseModel):
             debounce_ms=parse_duration_ms(os.environ.get("UREP_DEBOUNCE", "200ms")),
             anti_entropy_s=parse_duration_s(os.environ.get("UREP_ANTI_ENTROPY", "60s")),
             max_clock_skew_s=parse_duration_s(os.environ.get("UREP_MAX_CLOCK_SKEW", "5m")),
+            startup_ingest=startup_ingest,  # type: ignore[arg-type]
             conflict_window_ms=parse_duration_ms(os.environ.get("UREP_CONFLICT_WINDOW", "2s")),
             max_file_size=parse_size(os.environ.get("UREP_MAX_FILE_SIZE", "16MiB")),
             dir_mode=parse_mode(os.environ.get("UREP_DIR_MODE", "0755")),
@@ -296,6 +306,7 @@ class Config(BaseModel):
             "debounce_ms": self.debounce_ms,
             "anti_entropy_s": self.anti_entropy_s,
             "max_clock_skew_s": self.max_clock_skew_s,
+            "startup_ingest": self.startup_ingest,
             "conflict_window_ms": self.conflict_window_ms,
             "max_file_size": self.max_file_size,
             "dir_mode": f"{self.dir_mode:04o}",

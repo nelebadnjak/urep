@@ -64,6 +64,7 @@ class Daemon:
         self._last_manifest: dict[str, float] = {}
         self._sync_lock = threading.Lock()
         self._pending_chunks: dict[str, dict[str, Any]] = {}
+        self._prejoin: set[str] = set()
 
     # ------------------------------------------------------------------ run
 
@@ -130,6 +131,7 @@ class Daemon:
                 self.watcher.start()
                 if not self.watcher.wait_ready(5):
                     log.warning("watcher did not become ready in time")
+            self._ingest_existing()
 
         def _stop(signum: int, frame: object) -> None:
             stop.set()
@@ -728,8 +730,12 @@ class Daemon:
         deleted = bool(payload.get("deleted"))
         rel = mirror_rel(path)
         local = self.state.get(rel)
-        if local is not None and version <= local.version:
+        # A pre-join snapshot must not outrank the cluster: the first remote
+        # change for this path always wins, even if its version is older.
+        prejoin = rel in self._prejoin
+        if local is not None and not prejoin and version <= local.version:
             return True, "noop"
+        self._prejoin.discard(rel)
 
         if local is None and path.exists() and not path.is_symlink():
             self._snapshot_local(path)
@@ -871,7 +877,36 @@ class Daemon:
         self._status(color, path)
         return True, "ok"
 
-    def _snapshot_local(self, path: Path) -> None:
+    def _ingest_existing(self) -> None:
+        """Commit configured files that exist on disk but are not in state yet.
+
+        Without this a pre-existing file never enters the derived state, so the
+        anti-entropy manifest is empty and new peers cannot pull it.
+        """
+        mode = self.config.startup_ingest
+        if mode == "off":
+            return
+        now_ms = int(time.time() * 1000)
+        for path in self.config.paths:
+            with self._apply_lock:
+                try:
+                    rel = mirror_rel(path)
+                except Exception:
+                    continue
+                if rel in self.state or not path.exists() or path.is_symlink():
+                    continue
+                wall_ms: int | None = None
+                if mode == "mtime":
+                    try:
+                        stamp = int(os.lstat(path).st_mtime * 1000)
+                    except OSError:
+                        stamp = now_ms
+                    wall_ms = min(stamp, now_ms)
+                self._snapshot_local(path, wall_ms=wall_ms)
+                if mode == "cluster" and rel in self.state:
+                    self._prejoin.add(rel)
+
+    def _snapshot_local(self, path: Path, wall_ms: int | None = None) -> None:
         rel = mirror_rel(path)
         try:
             info = os.lstat(path)
@@ -885,7 +920,7 @@ class Daemon:
         blob = blob_hash(data)
         mode = info.st_mode & 0o7777
         self.repo.write_mirror(rel, data, mode)
-        version = self.clock.tick()
+        version = self.clock.tick(wall_ms)
         change = Change(rel, "A", blob, mode, version)
         sha = self.repo.commit(
             node=self.node_id,
