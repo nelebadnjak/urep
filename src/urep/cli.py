@@ -15,7 +15,7 @@ from .config import Config, ConfigError, make_node_id, parse_duration_s
 from .daemon import Daemon
 from .gitrepo import GitError, GitRepo, git_version
 from .hlc import Clock
-from .paths import PathError, mirror_rel
+from .paths import PathError, mirror_rel, normalize
 from .state import EventLog, RuntimeState
 from .transport import TransportError, ping_peer
 
@@ -83,7 +83,7 @@ def _rel(path: str | None) -> str | None:
     if path is None:
         return None
     try:
-        return mirror_rel(Path(path))
+        return mirror_rel(normalize(Path(path), base=Path.cwd()))
     except PathError as exc:
         _fail(exc)
 

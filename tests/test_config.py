@@ -100,6 +100,27 @@ def test_accept_roots_include_path_parent(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert tmp_path in config.accept_roots
 
 
+def test_relative_path_resolved_against_cwd(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("UREP_TOKEN", "secret")
+    _state_env(monkeypatch, tmp_path)
+    monkeypatch.chdir(tmp_path)
+    config = Config.load(cli={"paths": ["./app.yaml"]})
+    assert config.paths == [tmp_path / "app.yaml"]
+    assert tmp_path in config.accept_roots
+
+
+def test_relative_root_resolved_against_cwd(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("UREP_TOKEN", "secret")
+    _state_env(monkeypatch, tmp_path)
+    monkeypatch.chdir(tmp_path)
+    config = Config.load(cli={"paths": ["./allowed/app.yaml"], "roots": ["./allowed"]})
+    assert tmp_path / "allowed" in config.accept_roots
+
+
 def test_slave_role(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("UREP_TOKEN", "secret")
     _state_env(monkeypatch, tmp_path)

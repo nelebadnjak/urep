@@ -43,6 +43,8 @@ urep [-d|--daemon] [--token T] [--prefix P] [--tag T]... [--path P]... [--root R
 - **No `--name`** — the node ID is a disposable UUID generated at startup and is not persisted.
 - `--prefix` gives a readable ID: `<prefix>-<uuid>` (for example `bg-3f9a1c2b-...`).
 - `--tag` and `--path` are repeatable; in ENV they are comma-separated.
+- Relative `--path` / `UREP_PATH` and `--root` / `UREP_ACCEPT_ROOTS` are resolved
+  against the current working directory, so `--path ./app.yaml` works.
 - Token precedence: `--token` > `--token-file` > `UREP_TOKEN` > `UREP_TOKEN_FILE`.
 
 ---

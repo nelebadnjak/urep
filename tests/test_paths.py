@@ -20,6 +20,17 @@ def test_normalize_rejects_relative() -> None:
         normalize("etc/app.yaml")
 
 
+def test_normalize_resolves_relative_against_base(tmp_path: Path) -> None:
+    assert normalize("./app.yaml", base=tmp_path) == tmp_path / "app.yaml"
+    assert normalize("app.yaml", base=tmp_path) == tmp_path / "app.yaml"
+    assert normalize("sub/app.yaml", base=tmp_path) == tmp_path / "sub" / "app.yaml"
+
+
+def test_normalize_resolves_but_still_rejects_parent(tmp_path: Path) -> None:
+    with pytest.raises(PathError):
+        normalize("../app.yaml", base=tmp_path)
+
+
 def test_normalize_rejects_parent_component() -> None:
     with pytest.raises(PathError):
         normalize("/etc/../etc/app.yaml")

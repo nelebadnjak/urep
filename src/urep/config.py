@@ -171,10 +171,13 @@ class Config(BaseModel):
         raw_paths = values.get("paths")
         if raw_paths is None:
             raw_paths = _csv(os.environ.get("UREP_PATH")) or []
+        base = Path.cwd()
         try:
-            paths = _dedupe([normalize(path) for path in raw_paths])
-            data_dir = normalize(os.environ.get("UREP_DATA_DIR", "/urep"))
-            state_dir = normalize(os.environ.get("UREP_STATE_DIR", "/var/lib/urep"))
+            paths = _dedupe([normalize(path, base=base) for path in raw_paths])
+            data_dir = normalize(os.environ.get("UREP_DATA_DIR", "/urep"), base=base)
+            state_dir = normalize(
+                os.environ.get("UREP_STATE_DIR", "/var/lib/urep"), base=base
+            )
         except PathError as exc:
             raise ConfigError(str(exc)) from exc
         repo_dir = state_dir / "repo"
@@ -187,7 +190,7 @@ class Config(BaseModel):
             if raw_roots is None:
                 roots = _dedupe([data_dir, *(path.parent for path in paths)])
             else:
-                roots = _dedupe([normalize(root) for root in raw_roots])
+                roots = _dedupe([normalize(root, base=base) for root in raw_roots])
         except PathError as exc:
             raise ConfigError(str(exc)) from exc
 

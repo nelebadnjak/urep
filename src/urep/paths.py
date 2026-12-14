@@ -17,10 +17,12 @@ class PathError(ValueError):
     pass
 
 
-def normalize(raw: str | Path) -> Path:
+def normalize(raw: str | Path, base: Path | None = None) -> Path:
     path = Path(raw)
     if not path.is_absolute():
-        raise PathError(f"path must be absolute: {raw}")
+        if base is None:
+            raise PathError(f"path must be absolute: {raw}")
+        path = base / path
     if ".." in path.parts:
         raise PathError(f"path must not contain '..': {raw}")
     return Path(os.path.normpath(str(path)))
